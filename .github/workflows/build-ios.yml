@@ -3,10 +3,21 @@ name: 打包 iOS 安装包
 on:
   push:
   workflow_dispatch:
+  schedule:
+    # GitHub 服务器用 UTC 时间；+8 才是北京时间。
+    # 14-23 点 UTC = 北京 22:00-次日 08:00；0-3 点 UTC = 北京 08:00-12:00。
+    # 免费 Mac 机器白天最挤，改成夜里每隔一会儿自动再试，抢到空机器就出包。
+    - cron: '*/20 14-23 * * *'
+    - cron: '*/30 0-3 * * *'
+
+concurrency:
+  group: ios-ipa
+  cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: macos-14
+    timeout-minutes: 40
     steps:
       - name: 1. 拉取代码
         uses: actions/checkout@v4
