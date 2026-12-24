@@ -1,0 +1,5 @@
+# 只传需要的东西，生成物丢云端生成
+ios/ShiguangTodo.xcodeproj/
+ios/Generated/
+ios/build/
+.DS_Store

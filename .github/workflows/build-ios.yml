@@ -1,0 +1,49 @@
+name: 打包 iOS 安装包
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: 1. 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 2. 安装 XcodeGen（用来自动生成 Xcode 工程）
+        run: brew install xcodegen
+
+      - name: 3. 生成 Xcode 工程
+        run: |
+          cd ios
+          xcodegen generate
+          ls -la
+
+      - name: 4. 编译（不签名）
+        run: |
+          cd ios
+          xcodebuild \
+            -project ShiguangTodo.xcodeproj \
+            -scheme ShiguangTodo \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: 5. 打成 ipa
+        run: |
+          cd ios
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ShiguangTodo.app Payload/
+          zip -r ShiguangTodo.ipa Payload
+          ls -lh ShiguangTodo.ipa
+
+      - name: 6. 上传安装包（在页面下方 Artifacts 里下载）
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShiguangTodo-ipa
+          path: ios/ShiguangTodo.ipa
