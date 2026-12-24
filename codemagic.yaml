@@ -1,0 +1,38 @@
+# Codemagic 云端编译配置（GitHub Actions 排不上 Mac 机器时的备用通道）
+# 用法：codemagic.io 用 GitHub 账号登录 → Add application → 选 shiguang 仓库 → 选 codemagic.yaml → Start new build
+workflows:
+  ios-unsigned:
+    name: 拾光记事 iOS 未签名包
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: 1. 安装 XcodeGen
+        script: brew install xcodegen
+      - name: 2. 生成 Xcode 工程
+        script: |
+          cd ios
+          xcodegen generate
+      - name: 3. 编译（不签名）
+        script: |
+          cd ios
+          xcodebuild \
+            -project ShiguangTodo.xcodeproj \
+            -scheme ShiguangTodo \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: 4. 打成 ipa
+        script: |
+          cd ios
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/ShiguangTodo.app Payload/
+          zip -r ShiguangTodo.ipa Payload
+          ls -lh ShiguangTodo.ipa
+    artifacts:
+      - ios/ShiguangTodo.ipa
