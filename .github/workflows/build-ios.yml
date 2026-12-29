@@ -1,14 +1,13 @@
 name: 打包 iOS 安装包
 
+# 已停用自动触发（2026-12-29）：GitHub 免费 Mac 机器一直排不上队，已改用 Codemagic 出包。
+# 现在只能手动点 "Run workflow" 触发；想恢复定时重试，把 schedule 和 push 两段注释放开即可。
 on:
-  push:
   workflow_dispatch:
-  schedule:
-    # GitHub 服务器用 UTC 时间；+8 才是北京时间。
-    # 14-23 点 UTC = 北京 22:00-次日 08:00；0-3 点 UTC = 北京 08:00-12:00。
-    # 免费 Mac 机器白天最挤，改成夜里每隔一会儿自动再试，抢到空机器就出包。
-    - cron: '*/20 14-23 * * *'
-    - cron: '*/30 0-3 * * *'
+  # push:
+  # schedule:
+  #   - cron: '*/20 14-23 * * *'
+  #   - cron: '*/30 0-3 * * *'
 
 concurrency:
   group: ios-ipa
@@ -53,7 +52,7 @@ jobs:
           zip -r ShiguangTodo.ipa Payload
           ls -lh ShiguangTodo.ipa
 
-      - name: 6. 上传安装包（在页面下方 Artifacts 里下载）
+      - name: 6. 上传安装包（点这次运行记录，页面最下面 Artifacts 里下载）
         uses: actions/upload-artifact@v4
         with:
           name: ShiguangTodo-ipa
